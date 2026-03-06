@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>கிராம மருத்துவம் | Rural Health Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Mukta:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #E8721C;
+    --saffron-light: #F9A44A;
+    --saffron-pale: #FEF0E2;
+    --green: #1A7A4A;
+    --green-light: #2AA968;
+    --green-pale: #E6F7EF;
+    --red: #C0392B;
+    --red-light: #E74C3C;
+    --red-pale: #FDECEA;
+    --blue: #1A5C8A;
+    --blue-light: #2980B9;
+    --blue-pale: #EAF4FB;
+    --dark: #1A1A2E;
+    --mid: #3D3D5C;
+    --text: #2C2C44;
+    --muted: #7A7A9A;
+    --border: #E0E0F0;
+    --white: #FFFFFF;
+    --bg: #F5F4F0;
+    --card: #FFFFFF;
+    --shadow: 0 4px 24px rgba(26,26,46,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,26,46,0.14);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Mukta', 'Noto Sans Tamil', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--saffron);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text { color: white; }
+  .logo-text .en { font-family:'Mukta'; font-weight:800; font-size:1.1rem; letter-spacing:-0.02em; }
+  .logo-text .ta { font-family:'Noto Sans Tamil'; font-size:0.72rem; color:rgba(255,255,255,0.6); }
+  .header-right { display:flex; align-items:center; gap:1rem; }
+  .network-badge {
+    display:flex; align-items:center; gap:6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px; padding: 4px 12px;
+    font-size:0.78rem; color:rgba(255,255,255,0.8);
+  }
+  .network-dot { width:8px; height:8px; border-radius:50%; background:#2AA968; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .lang-btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: white; padding: 5px 14px; border-radius:20px; cursor:pointer;
+    font-size:0.8rem; font-family:'Mukta'; font-weight:600; transition:all 0.2s;
+  }
+  .lang-btn:hover { background:var(--saffron); border-color:var(--saffron); }
+
+  /* ── PORTAL TABS ── */
+  .portal-tabs {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 2rem;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .portal-tab {
+    padding: 0 1.6rem;
+    height: 52px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; border: none; background: none;
+    font-family: 'Mukta'; font-size: 0.95rem; font-weight: 600;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s; white-space:nowrap;
+  }
+  .portal-tab.active { color: var(--saffron); border-bottom-color: var(--saffron); }
+  .portal-tab:hover:not(.active) { color: var(--text); background: var(--saffron-pale); }
+  .tab-icon { font-size: 1.2rem; }
+
+  /* ── LAYOUT ── */
+  .app-layout {
+    display: flex;
+    min-height: calc(100vh - 116px);
+    position: relative;
+  }
+  .main-content {
+    flex: 1;
+    padding: 2rem;
+    max-width: calc(100vw - 340px);
+    transition: max-width 0.3s;
+  }
+  .chatbot-sidebar {
+    width: 320px;
+    background: white;
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 116px;
+    height: calc(100vh - 116px);
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-title {
+    font-size: 1.6rem; font-weight: 800; color: var(--dark);
+    margin-bottom: 0.3rem; line-height: 1.2;
+  }
+  .section-sub {
+    font-size: 0.9rem; color: var(--muted); margin-bottom: 1.8rem;
+    font-family: 'Noto Sans Tamil';
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 1.2rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .card-title {
+    font-size: 1rem; font-weight: 700; color: var(--dark);
+    margin-bottom: 0.2rem; display:flex; align-items:center; gap:8px;
+  }
+  .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; font-family:'Noto Sans Tamil'; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: white; border-radius: 14px; padding: 1.2rem;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .stat-icon { font-size: 2rem; }
+  .stat-value { font-size: 2rem; font-weight: 800; color: var(--dark); line-height:1; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-family:'Noto Sans Tamil'; }
+  .stat-change { font-size: 0.78rem; font-weight: 600; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.dn { color: var(--red); }
+
+  /* ── VOICE RECORDER ── */
+  .voice-recorder {
+    background: linear-gradient(135deg, #1A1A2E 0%, #2D2D4A 100%);
+    border-radius: 20px; padding: 2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .voice-btn {
+    width: 100px; height: 100px; border-radius: 50%;
+    border: none; cursor: pointer;
+    background: var(--saffron);
+    color: white; font-size: 2.4rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s; position: relative;
+    box-shadow: 0 0 0 0 rgba(232,114,28,0.4);
+  }
+  .voice-btn.recording {
+    background: var(--red-light);
+    animation: recordPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes recordPulse {
+    0% { box-shadow: 0 0 0 0 rgba(231,76,60,0.5); }
+    70% { box-shadow: 0 0 0 20px rgba(231,76,60,0); }
+    100% { box-shadow: 0 0 0 0 rgba(231,76,60,0); }
+  }
+  .voice-label { color: white; font-size: 0.9rem; font-family:'Noto Sans Tamil'; text-align:center; }
+  .voice-waveform {
+    display: flex; align-items: center; gap: 3px; height: 40px;
+  }
+  .wave-bar {
+    width: 4px; background: rgba(255,255,255,0.3); border-radius: 2px;
+    animation: wave 0.8s ease-in-out infinite;
+  }
+  .wave-bar.active { background: var(--saffron-light); }
+  @keyframes wave {
+    0%,100%{height:8px} 50%{height:32px}
+  }
+  .wave-bar:nth-child(1){animation-delay:0s}
+  .wave-bar:nth-child(2){animation-delay:0.1s}
+  .wave-bar:nth-child(3){animation-delay:0.2s}
+  .wave-bar:nth-child(4){animation-delay:0.3s}
+  .wave-bar:nth-child(5){animation-delay:0.4s}
+  .wave-bar:nth-child(6){animation-delay:0.3s}
+  .wave-bar:nth-child(7){animation-delay:0.2s}
+  .wave-bar:nth-child(8){animation-delay:0.1s}
+  .voice-transcript {
+    background: rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem;
+    width: 100%; min-height: 60px;
+    color: rgba(255,255,255,0.85); font-size: 0.9rem; font-family:'Noto Sans Tamil';
+    font-style:italic;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: 'Mukta'; font-size: 0.9rem; font-weight: 700;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .btn-primary { background: var(--saffron); color: white; }
+  .btn-primary:hover { background: #c9611a; transform:translateY(-1px); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #155a38; }
+  .btn-red { background: var(--red-light); color: white; }
+  .btn-red:hover { background: #a93226; }
+  .btn-blue { background: var(--blue-light); color: white; }
+  .btn-blue:hover { background: #1f6fa8; }
+  .btn-outline {
+    background: transparent; border: 2px solid var(--border); color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--saffron); color: var(--saffron); }
+  .btn-lg { padding: 14px 28px; font-size: 1rem; border-radius: 12px; }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+
+  /* ── EMERGENCY BANNER ── */
+  .emergency-banner {
+    background: linear-gradient(135deg, #C0392B, #E74C3C);
+    border-radius: 16px; padding: 1.4rem 1.8rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(192,57,43,0.3);
+    animation: emergGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes emergGlow {
+    from { box-shadow: 0 4px 20px rgba(192,57,43,0.3); }
+    to { box-shadow: 0 4px 40px rgba(192,57,43,0.5); }
+  }
+  .emergency-text { color:white; }
+  .emergency-text .title { font-size:1.1rem; font-weight:800; margin-bottom:2px; }
+  .emergency-text .sub { font-size:0.82rem; opacity:0.85; font-family:'Noto Sans Tamil'; }
+  .emergency-actions { display:flex; gap:0.6rem; }
+  .btn-emergency {
+    background: white; color: var(--red-light); font-weight:800;
+    border: none; padding: 10px 20px; border-radius: 10px; cursor:pointer;
+    font-family:'Mukta'; font-size:0.9rem; transition:all 0.2s;
+  }
+  .btn-emergency:hover { transform:scale(1.05); }
+
+  /* ── PATIENT LIST ── */
+  .patient-item {
+    display:flex; align-items:center; gap:1rem; padding: 1rem;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: white; margin-bottom: 0.8rem; cursor:pointer;
+    transition: all 0.2s;
+  }
+  .patient-item:hover { border-color: var(--saffron); box-shadow: var(--shadow); }
+  .patient-avatar {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 800; color: white; flex-shrink: 0;
+  }
+  .patient-info { flex: 1; }
+  .patient-name { font-weight: 700; font-size: 0.95rem; color: var(--dark); }
+  .patient-symptom { font-size: 0.8rem; color: var(--muted); font-family:'Noto Sans Tamil'; }
+  .severity-badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .sev-high { background: var(--red-pale); color: var(--red); }
+  .sev-med { background: #FFF5E6; color: var(--saffron); }
+  .sev-low { background: var(--green-pale); color: var(--green); }
+
+  /* ── PRESCRIPTION CARD ── */
+  .rx-card {
+    border-left: 4px solid var(--green); background: var(--green-pale);
+    border-radius: 0 12px 12px 0; padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+  }
+  .rx-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem; }
+  .rx-title { font-weight:700; font-size:0.9rem; color: var(--green); }
+  .rx-date { font-size:0.75rem; color: var(--muted); }
+  .rx-meds { font-size:0.85rem; color: var(--text); }
+  .rx-med-item { display:flex; align-items:center; gap:6px; margin-top:4px; }
+  .rx-dot { width:6px; height:6px; background:var(--green); border-radius:50%; }
+
+  /* ── REMINDER PILLS ── */
+  .reminder-row { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top: 0.8rem; }
+  .reminder-pill {
+    display:flex; align-items:center; gap:6px;
+    padding: 6px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;
+  }
+  .pill-morning { background:#FFF5E6; color: var(--saffron); border: 1px solid #F9A44A; }
+  .pill-noon { background: var(--blue-pale); color: var(--blue); border: 1px solid #2980B9; }
+  .pill-night { background: #EEE8FF; color: #6C4BC1; border: 1px solid #9B7EE0; }
+
+  /* ── VACCINE TRACKER ── */
+  .vaccine-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0.8rem 1rem; border-radius: 10px; background: white;
+    border: 1px solid var(--border); margin-bottom:0.6rem;
+  }
+  .vaccine-name { font-weight:700; font-size:0.9rem; }
+  .vaccine-date { font-size:0.78rem; color:var(--muted); }
+  .vaccine-status {
+    padding: 3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700;
+  }
+  .vs-done { background:var(--green-pale); color:var(--green); }
+  .vs-due { background:var(--saffron-pale); color:var(--saffron); }
+  .vs-upcoming { background: #EEE8FF; color:#6C4BC1; }
+
+  /* ── DOCTOR PORTAL ── */
+  .doc-queue {
+    background: white; border-radius: 14px; overflow:hidden;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .queue-header {
+    background: var(--dark); padding: 1rem 1.4rem;
+    display:flex; align-items:center; justify-content:space-between;
+    color: white;
+  }
+  .queue-title { font-weight:800; font-size:1rem; }
+  .queue-badge {
+    background: var(--saffron); color:white; border-radius:20px;
+    padding: 2px 10px; font-size:0.78rem; font-weight:700;
+  }
+
+  /* ── PHARMACY PORTAL ── */
+  .rx-order {
+    border: 1px solid var(--border); border-radius: 14px;
+    overflow:hidden; background: white; margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .rx-order-header {
+    background: var(--dark); padding: 0.8rem 1.2rem;
+    display:flex; justify-content:space-between; align-items:center;
+    color:white;
+  }
+  .rx-order-id { font-family:'Space Mono'; font-size:0.85rem; }
+  .rx-order-body { padding: 1.2rem; }
+  .med-table { width:100%; border-collapse:collapse; }
+  .med-table th { text-align:left; font-size:0.75rem; color:var(--muted); padding-bottom:6px; border-bottom:1px solid var(--border); font-weight:600; }
+  .med-table td { padding: 8px 0; font-size:0.85rem; border-bottom:1px solid rgba(0,0,0,0.04); }
+  .med-table td:first-child { font-weight:700; }
+
+  /* ── EMERGENCY FORM ── */
+  .emerg-form {
+    background: linear-gradient(135deg, #1A1A2E, #2A1A2E);
+    border-radius: 20px; padding: 2rem;
+    border: 2px solid rgba(231,76,60,0.3);
+    box-shadow: 0 0 40px rgba(231,76,60,0.1);
+  }
+  .emerg-form-title { color: white; font-size:1.3rem; font-weight:800; margin-bottom:0.3rem; }
+  .emerg-form-sub { color: rgba(255,255,255,0.6); font-size:0.82rem; font-family:'Noto Sans Tamil'; margin-bottom:1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { display:block; font-size:0.8rem; color:rgba(255,255,255,0.7); margin-bottom:6px; font-weight:600; }
+  .form-input, .form-select {
+    width:100%; padding: 10px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    color: white; font-family:'Mukta'; font-size:0.9rem; outline:none;
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.35); }
+  .form-input:focus, .form-select:focus { border-color: var(--saffron); background: rgba(232,114,28,0.1); }
+  .form-select option { background: var(--dark); }
+
+  /* ── CHATBOT ── */
+  .chatbot-header {
+    background: var(--dark); padding: 1rem 1.2rem;
+    display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .bot-avatar {
+    width:36px; height:36px; background:var(--saffron); border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  }
+  .bot-name { color:white; font-weight:700; font-size:0.9rem; }
+  .bot-status { color:rgba(255,255,255,0.55); font-size:0.72rem; font-family:'Noto Sans Tamil'; }
+  .chat-messages {
+    flex:1; overflow-y:auto; padding: 1rem;
+    display:flex; flex-direction:column; gap:0.8rem;
+    background: #F8F8FC;
+  }
+  .chat-msg {
+    max-width:85%; padding: 10px 14px; border-radius:14px;
+    font-size:0.85rem; line-height:1.5;
+  }
+  .chat-msg.bot {
+    background: white; color: var(--text); align-self:flex-start;
+    border: 1px solid var(--border); border-radius: 4px 14px 14px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .chat-msg.user {
+    background: var(--saffron); color: white; align-self:flex-end;
+    border-radius: 14px 4px 14px 14px;
+  }
+  .chat-msg.tamil { font-family:'Noto Sans Tamil'; }
+  .chat-msg.alert {
+    background: var(--red-pale); border: 1px solid rgba(192,57,43,0.3); color: var(--red);
+    font-weight:700; align-self:stretch; text-align:center;
+  }
+  .chat-input-row {
+    padding: 0.8rem;
+    background: white; border-top: 1px solid var(--border);
+    display:flex; gap:0.5rem; align-items:center;
+  }
+  .chat-input {
+    flex:1; padding: 8px 12px; border-radius:10px;
+    border: 1px solid var(--border); font-family:'Mukta'; font-size:0.85rem;
+    outline:none;
+  }
+  .chat-input:focus { border-color: var(--saffron); }
+  .chat-send-btn {
+    width:36px; height:36px; background:var(--saffron); border:none;
+    border-radius:10px; cursor:pointer; color:white; font-size:1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; flex-shrink:0;
+  }
+  .chat-send-btn:hover { background:#c9611a; }
+  .chat-voice-btn {
+    width:36px; height:36px; background:var(--green); border:none;
+    border-radius:10px; cursor:pointer; color:white; font-size:1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; flex-shrink:0;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .progress-fill { height:100%; background:var(--saffron); border-radius:3px; transition:width 1s ease; }
+
+  /* ── VIDEO CALL ── */
+  .video-call-card {
+    background: var(--dark); border-radius: 16px; overflow:hidden;
+    position:relative;
+  }
+  .video-main { width:100%; height:180px; background:linear-gradient(135deg,#2D2D4A,#1A1A2E); display:flex; align-items:center; justify-content:center; }
+  .video-avatar { font-size:4rem; }
+  .video-self { position:absolute; bottom:12px; right:12px; width:80px; height:60px; background:rgba(255,255,255,0.1); border-radius:8px; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+  .video-controls { display:flex; justify-content:center; gap:0.8rem; padding:1rem; }
+  .vc-btn { width:44px; height:44px; border-radius:50%; border:none; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+  .vc-mute { background:rgba(255,255,255,0.1); color:white; }
+  .vc-cam { background:rgba(255,255,255,0.1); color:white; }
+  .vc-end { background:var(--red-light); color:white; }
+  .vc-btn:hover { transform:scale(1.1); }
+
+  /* ── HIDDEN PORTALS ── */
+  .portal-section { display:none; }
+  .portal-section.active { display:block; }
+
+  /* ── LOAD BALANCER ── */
+  .lb-bar { height:10px; border-radius:5px; overflow:hidden; background:var(--border); margin-top:6px; }
+  .lb-fill { height:100%; border-radius:5px; transition:width 1s; }
+
+  /* ── TABS inside sections ── */
+  .inner-tabs { display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .inner-tab {
+    padding: 7px 16px; border-radius:20px; border: 1px solid var(--border);
+    background:white; cursor:pointer; font-family:'Mukta'; font-size:0.82rem; font-weight:600;
+    color:var(--muted); transition:all 0.2s;
+  }
+  .inner-tab.active { background:var(--saffron); color:white; border-color:var(--saffron); }
+  .inner-tab:hover:not(.active) { border-color:var(--saffron); color:var(--saffron); }
+
+  /* ── STATUS TIMELINE ── */
+  .timeline { padding:0.5rem 0; }
+  .timeline-item { display:flex; gap:1rem; padding-bottom:1.2rem; position:relative; }
+  .timeline-item::before { content:''; position:absolute; left:11px; top:22px; width:2px; height:calc(100% - 8px); background:var(--border); }
+  .timeline-item:last-child::before { display:none; }
+  .tl-dot { width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; margin-top:2px; }
+  .tl-dot.done { background:var(--green); color:white; }
+  .tl-dot.active-tl { background:var(--saffron); color:white; animation:pulse 1.5s infinite; }
+  .tl-dot.pending { background:var(--border); color:var(--muted); }
+  .tl-label { font-size:0.85rem; color:var(--text); font-weight:600; padding-top:2px; }
+  .tl-time { font-size:0.75rem; color:var(--muted); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.15); border-radius:3px; }
+
+  /* ── NOTIFICATION DOT ── */
+  .notif-dot { width:8px; height:8px; background:var(--red-light); border-radius:50%; display:inline-block; margin-left:4px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:900px) {
+    .chatbot-sidebar { display:none; }
+    .main-content { max-width:100%; }
+    .grid-2 { grid-template-columns:1fr; }
+    .grid-3 { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:600px) {
+    .grid-3 { grid-template-columns:1fr; }
+    .main-content { padding:1rem; }
+    .emergency-banner { flex-direction:column; gap:1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    <div class="logo-text">
+      <div class="en">GraamHealth</div>
+      <div class="ta">கிராம மருத்துவம்</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="network-badge">
+      <div class="network-dot"></div>
+      <span>நெட்வொர்க்: Online</span>
+    </div>
+    <button class="lang-btn">தமிழ் / EN</button>
+  </div>
+</header>
+
+<!-- PORTAL TABS -->
+<div class="portal-tabs">
+  <button class="portal-tab active" onclick="switchPortal('patient', this)">
+    <span class="tab-icon">🧑</span> Patient Portal <span class="notif-dot"></span>
+  </button>
+  <button class="portal-tab" onclick="switchPortal('doctor', this)">
+    <span class="tab-icon">🧑‍⚕️</span> Doctor Portal
+  </button>
+  <button class="portal-tab" onclick="switchPortal('pharmacy', this)">
+    <span class="tab-icon">💊</span> Pharmacy Portal
+  </button>
+  <button class="portal-tab" onclick="switchPortal('emergency', this)">
+    <span class="tab-icon">🚑</span> Emergency
+  </button>
+</div>
+
+<!-- APP LAYOUT -->
+<div class="app-layout">
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- ─── PATIENT PORTAL ─── -->
+    <div id="portal-patient" class="portal-section active">
+
+      <!-- Emergency Banner -->
+      <div class="emergency-banner">
+        <div class="emergency-text">
+          <div class="title">⚠️ Emergency Alert System Active</div>
+          <div class="sub">அவசர உதவி எந்த நேரத்திலும் கிடைக்கும் • 24/7 Ambulance Ready</div>
+        </div>
+        <div class="emergency-actions">
+          <button class="btn-emergency" onclick="triggerEmergency()">🆘 SOS</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid-3" style="margin-bottom:1.5rem;">
+        <div class="stat-card">
+          <div class="stat-icon">🩺</div>
+          <div class="stat-value">3</div>
+          <div class="stat-label">Active Consultations</div>
+          <div class="stat-change up">▲ 2 pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💊</div>
+          <div class="stat-value">2</div>
+          <div class="stat-label">Today's Medicines</div>
+          <div class="stat-change">Next: 2:00 PM</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💉</div>
+          <div class="stat-value">1</div>
+          <div class="stat-label">Vaccine Due Soon</div>
+          <div class="stat-change dn">⚠️ 3 days left</div>
+        </div>
+      </div>
+
+      <!-- Inner tabs -->
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="switchInner('p-voice', this)">🎤 Voice Symptom</button>
+        <button class="inner-tab" onclick="switchInner('p-video', this)">📹 Video Call</button>
+        <button class="inner-tab" onclick="switchInner('p-rx', this)">📋 Prescription</button>
+        <button class="inner-tab" onclick="switchInner('p-reminder', this)">⏰ Reminders</button>
+        <button class="inner-tab" onclick="switchInner('p-vaccine', this)">💉 Vaccines</button>
+      </div>
+
+      <!-- Voice Section -->
+      <div id="p-voice" class="inner-section">
+        <div class="grid-2">
+          <div class="voice-recorder">
+            <div style="color:rgba(255,255,255,0.9);font-weight:800;font-size:1.1rem;">🎤 குரல் அறிகுறி பதிவு</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.8rem;font-family:'Noto Sans Tamil';text-align:center;">Voice Symptom Recording • Whisper AI</div>
+            <button class="voice-btn" id="voiceBtn" onclick="toggleRecording()">🎤</button>
+            <div class="voice-label" id="voiceLabel">பதிவு தொடங்க அழுத்தவும்<br><small style="opacity:0.7">Press to start recording</small></div>
+            <div class="voice-waveform" id="waveform">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="voice-transcript" id="transcript">
+              உங்கள் அறிகுறிகளை தமிழில் சொல்லுங்கள்...<br>
+              <small style="color:rgba(255,255,255,0.5);">Your symptoms will appear here</small>
+            </div>
+            <button class="btn btn-primary" onclick="uploadVoice()" style="width:100%">
+              ☁️ Doctor-க்கு அனுப்பு • Send to Doctor
+            </button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title">📶 Offline Mode Status</div>
+              <div class="card-sub">குறைந்த நெட்வொர்க் ஆதரவு • Low Network Support</div>
+              <div style="display:flex;flex-direction:column;gap:0.8rem;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+                    <span>Voice message saved locally</span><span style="color:var(--green);font-weight:700;">✓</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+                    <span>Compressing audio (low bandwidth)</span><span style="color:var(--saffron);font-weight:700;">78%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+                    <span>Uploading to Supabase</span><span style="color:var(--muted);">Waiting...</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="background:var(--red-pale);border-color:rgba(192,57,43,0.2);">
+              <div class="card-title">🤖 AI Emergency Detection</div>
+              <div class="card-sub">GPT Symptom Analysis • தானியங்கி அவசர கண்டறிதல்</div>
+              <div id="ai-analysis" style="font-size:0.85rem;line-height:1.6;">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px;background:white;border-radius:8px;border:1px solid rgba(192,57,43,0.15);">
+                  <span style="font-size:1.2rem;">🟡</span>
+                  <div>
+                    <div style="font-weight:700;font-size:0.85rem;">Medium Risk Detected</div>
+                    <div style="color:var(--muted);font-size:0.78rem;font-family:'Noto Sans Tamil';">நடுத்தர அபாயம் • Monitoring active</div>
+                  </div>
+                </div>
+                <div style="margin-top:0.8rem;font-size:0.82rem;color:var(--text);">
+                  Symptoms analyzed: <strong>Headache, fever (38.2°C)</strong><br>
+                  Recommendation: Consult doctor within 4 hours
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Call Section -->
+      <div id="p-video" class="inner-section" style="display:none;">
+        <div class="grid-2">
+          <div class="video-call-card">
+            <div class="video-main">
+              <div style="text-align:center;color:white;">
+                <div class="video-avatar">👨‍⚕️</div>
+                <div style="font-weight:700;margin-top:8px;">Dr. Rajan Kumar</div>
+                <div style="font-size:0.82rem;opacity:0.7;font-family:'Noto Sans Tamil';">Connecting via WebRTC...</div>
+              </div>
+            </div>
+            <div class="video-self">🧑</div>
+            <div class="video-controls">
+              <button class="vc-btn vc-mute" title="Mute">🔇</button>
+              <button class="vc-btn vc-cam" title="Camera">📷</button>
+              <button class="vc-btn vc-end" title="End Call">📵</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 Consultation Status</div>
+            <div class="timeline" style="margin-top:1rem;">
+              <div class="timeline-item">
+                <div class="tl-dot done">✓</div>
+                <div><div class="tl-label">Voice message received</div><div class="tl-time">10:32 AM</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot done">✓</div>
+                <div><div class="tl-label">AI analysis complete</div><div class="tl-time">10:33 AM</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot active-tl">●</div>
+                <div><div class="tl-label">Doctor reviewing</div><div class="tl-time">Now</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot pending">○</div>
+                <div><div class="tl-label">Video consultation</div><div class="tl-time">Pending</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot pending">○</div>
+                <div><div class="tl-label">Prescription issued</div><div class="tl-time">Pending</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prescription Section -->
+      <div id="p-rx" class="inner-section" style="display:none;">
+        <div class="card">
+          <div class="card-title">📋 Prescription History • மருத்துவ சீட்டு</div>
+          <div class="card-sub">AI-translated into Tamil & Hindi • PDF Download available</div>
+          <div class="rx-card">
+            <div class="rx-header">
+              <span class="rx-title">💊 Dr. Rajan Kumar — Prescription #2847</span>
+              <span class="rx-date">March 4, 2026</span>
+            </div>
+            <div class="rx-meds">
+              <div class="rx-med-item"><div class="rx-dot"></div> Paracetamol 500mg — Morning, Night (3 days)</div>
+              <div class="rx-med-item"><div class="rx-dot"></div> ORS Sachets — After each loose stool</div>
+              <div class="rx-med-item"><div class="rx-dot"></div> Vitamin C 500mg — Once daily (7 days)</div>
+            </div>
+            <div style="display:flex;gap:0.6rem;margin-top:1rem;flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm">📄 Download PDF</button>
+              <button class="btn btn-blue btn-sm">🌐 Tamil Translation</button>
+              <button class="btn btn-outline btn-sm">🇮🇳 Hindi Translation</button>
+            </div>
+          </div>
+          <div class="rx-card">
+            <div class="rx-header">
+              <span class="rx-title">💊 Dr. Meena Iyer — Prescription #2831</span>
+              <span class="rx-date">Feb 18, 2026</span>
+            </div>
+            <div class="rx-meds">
+              <div class="rx-med-item"><div class="rx-dot"></div> Amoxicillin 250mg — 3x daily (5 days)</div>
+              <div class="rx-med-item"><div class="rx-dot"></div> Cough syrup 10ml — Night</div>
+            </div>
+            <div style="display:flex;gap:0.6rem;margin-top:1rem;">
+              <button class="btn btn-green btn-sm">📄 Download PDF</button>
+              <button class="btn btn-blue btn-sm">🌐 Translate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders Section -->
+      <div id="p-reminder" class="inner-section" style="display:none;">
+        <div class="card">
+          <div class="card-title">⏰ Medicine Reminders • மருந்து நினைவூட்டல்</div>
+          <div class="card-sub">Automatic SMS/App reminders after prescription</div>
+          <div style="display:flex;flex-direction:column;gap:0.8rem;margin-top:1rem;">
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+              <div style="font-weight:700;margin-bottom:0.6rem;">Paracetamol 500mg</div>
+              <div class="reminder-row">
+                <div class="reminder-pill pill-morning">🌅 Morning 8:00 AM</div>
+                <div class="reminder-pill pill-noon">☀️ Noon 1:00 PM</div>
+                <div class="reminder-pill pill-night">🌙 Night 9:00 PM</div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+              <div style="font-weight:700;margin-bottom:0.6rem;">Vitamin C 500mg</div>
+              <div class="reminder-row">
+                <div class="reminder-pill pill-morning">🌅 Morning 8:00 AM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vaccines Section -->
+      <div id="p-vaccine" class="inner-section" style="display:none;">
+        <div class="card">
+          <div class="card-title">💉 Vaccine Tracker • தடுப்பூசி பதிவு</div>
+          <div class="card-sub">Automatic reminders for next dose • அடுத்த டோஸ் நினைவூட்டல்</div>
+          <div style="margin-top:1rem;">
+            <div class="vaccine-row">
+              <div><div class="vaccine-name">COVID-19 (Covishield)</div><div class="vaccine-date">Dose 2 — Feb 1, 2026</div></div>
+              <div class="vaccine-status vs-done">✓ Complete</div>
+            </div>
+            <div class="vaccine-row">
+              <div><div class="vaccine-name">Typhoid Vaccine</div><div class="vaccine-date">Due — Mar 10, 2026</div></div>
+              <div class="vaccine-status vs-due">⚠️ Due Soon</div>
+            </div>
+            <div class="vaccine-row">
+              <div><div class="vaccine-name">Hepatitis B (Dose 3)</div><div class="vaccine-date">Scheduled — Apr 15, 2026</div></div>
+              <div class="vaccine-status vs-upcoming">🔔 Upcoming</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:1rem;width:100%">+ Add Vaccine Record</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── DOCTOR PORTAL ─── -->
+    <div id="portal-doctor" class="portal-section">
+      <div class="section-title">🧑‍⚕️ Doctor Portal</div>
+      <div class="section-sub">நோயாளி மேலாண்மை மற்றும் மருந்து சீட்டு • Patient Management & Prescriptions</div>
+
+      <div class="grid-2">
+        <!-- Patient Queue -->
+        <div>
+          <div class="doc-queue">
+            <div class="queue-header">
+              <span class="queue-title">📋 Patient Queue (Load Balanced)</span>
+              <span class="queue-badge">8 Pending</span>
+            </div>
+            <div style="padding:1rem;">
+              <div class="patient-item" onclick="selectPatient(this)">
+                <div class="patient-avatar" style="background:#E8721C;">MK</div>
+                <div class="patient-info">
+                  <div class="patient-name">Murugan Kannan</div>
+                  <div class="patient-symptom">தலைவலி, காய்ச்சல் • Headache, fever</div>
+                </div>
+                <div class="severity-badge sev-high">High</div>
+              </div>
+              <div class="patient-item" onclick="selectPatient(this)">
+                <div class="patient-avatar" style="background:#2AA968;">PS</div>
+                <div class="patient-info">
+                  <div class="patient-name">Priya Selvam</div>
+                  <div class="patient-symptom">வயிற்று வலி • Stomach pain</div>
+                </div>
+                <div class="severity-badge sev-med">Medium</div>
+              </div>
+              <div class="patient-item" onclick="selectPatient(this)">
+                <div class="patient-avatar" style="background:#2980B9;">RD</div>
+                <div class="patient-info">
+                  <div class="patient-name">Ravi Durai</div>
+                  <div class="patient-symptom">தொண்டை வலி • Sore throat</div>
+                </div>
+                <div class="severity-badge sev-low">Low</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Load Balancing -->
+          <div class="card" style="margin-top:1rem;">
+            <div class="card-title">⚖️ Doctor Load Distribution</div>
+            <div class="card-sub">10 patients auto-split among 3 doctors</div>
+            <div style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:3px;"><span>Dr. Rajan (4 patients)</span><span style="color:var(--saffron);font-weight:700;">Active</span></div>
+                <div class="lb-bar"><div class="lb-fill" style="width:40%;background:var(--saffron);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:3px;"><span>Dr. Meena (3 patients)</span><span style="color:var(--green);font-weight:700;">Available</span></div>
+                <div class="lb-bar"><div class="lb-fill" style="width:30%;background:var(--green);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:3px;"><span>Dr. Venkat (3 patients)</span><span style="color:var(--blue-light);font-weight:700;">Available</span></div>
+                <div class="lb-bar"><div class="lb-fill" style="width:30%;background:var(--blue-light);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consultation Panel -->
+        <div class="card">
+          <div class="card-title">🩺 Active Consultation: Murugan Kannan</div>
+          <div class="card-sub">Voice recording received • GPT analysis complete</div>
+
+          <div style="background:var(--saffron-pale);border:1px solid rgba(232,114,28,0.2);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+            <div style="font-size:0.78rem;color:var(--saffron);font-weight:700;margin-bottom:4px;">🎤 PATIENT VOICE (Tamil → Text)</div>
+            <div style="font-size:0.9rem;font-family:'Noto Sans Tamil';">"எனக்கு தலைவலி மற்றும் காய்ச்சல் இருக்கிறது"</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;font-style:italic;">"I have headache and fever"</div>
+          </div>
+
+          <div style="background:var(--red-pale);border:1px solid rgba(192,57,43,0.15);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+            <div style="font-size:0.78rem;color:var(--red);font-weight:700;margin-bottom:4px;">🤖 AI ANALYSIS</div>
+            <div style="font-size:0.85rem;">Fever: 38.5°C • Headache severity: Moderate<br>Possible: Viral infection / Dengue risk<br><strong style="color:var(--red);">Recommendation: Urgent consultation</strong></div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--dark);margin-bottom:8px;">📝 Write Prescription</div>
+            <textarea style="width:100%;height:80px;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'Mukta';font-size:0.85rem;resize:none;outline:none;" placeholder="Medicine name, dosage, duration..."></textarea>
+          </div>
+
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button class="btn btn-green btn-sm">📤 Send to Pharmacy</button>
+            <button class="btn btn-red btn-sm">🚨 Mark Critical</button>
+            <button class="btn btn-blue btn-sm">📹 Start Video Call</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PHARMACY PORTAL ─── -->
+    <div id="portal-pharmacy" class="portal-section">
+      <div class="section-title">💊 Pharmacy Portal</div>
+      <div class="section-sub">மருந்தகம் • Prescriptions from doctors • Privacy-protected delivery</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="rx-order">
+            <div class="rx-order-header">
+              <div>
+                <div style="font-size:0.75rem;opacity:0.7;margin-bottom:2px;">NEW PRESCRIPTION</div>
+                <div class="rx-order-id">RX-2026-03-847</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.72rem;opacity:0.7;">Patient</div>
+                <div style="font-weight:700;font-size:0.9rem;">Murugan K.</div>
+              </div>
+            </div>
+            <div class="rx-order-body">
+              <table class="med-table">
+                <tr><th>Medicine</th><th>Dosage</th><th>Duration</th></tr>
+                <tr><td>Paracetamol</td><td>500mg × 3</td><td>3 days</td></tr>
+                <tr><td>ORS Sachets</td><td>1 after meal</td><td>2 days</td></tr>
+                <tr><td>Vitamin C</td><td>500mg × 1</td><td>7 days</td></tr>
+              </table>
+              <div style="margin-top:1rem;padding:0.8rem;background:var(--saffron-pale);border-radius:8px;font-size:0.82rem;">
+                📍 Delivery: Kovilpatti Village, Block 4<br>
+                👤 Patient contact: +91 99887 XXXXX
+              </div>
+              <div style="display:flex;gap:0.6rem;margin-top:1rem;">
+                <button class="btn btn-green btn-sm" onclick="deliverMeds()">✅ Prepare & Deliver</button>
+                <button class="btn btn-outline btn-sm">📞 Call Patient</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rx-order">
+            <div class="rx-order-header">
+              <div>
+                <div style="font-size:0.75rem;opacity:0.7;margin-bottom:2px;">DELIVERED ✓</div>
+                <div class="rx-order-id">RX-2026-03-831</div>
+              </div>
+              <div style="text-align:right;opacity:0.6;">
+                <div style="font-size:0.72rem;">Patient</div>
+                <div style="font-weight:700;font-size:0.9rem;">Priya S.</div>
+              </div>
+            </div>
+            <div class="rx-order-body" style="opacity:0.6;">
+              <div style="font-size:0.82rem;padding:0.8rem;background:var(--green-pale);border-radius:8px;">
+                ✅ Delivered on March 5, 2026<br>
+                🔒 Chat history auto-deleted after delivery
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📊 Pharmacy Dashboard</div>
+          <div style="display:flex;flex-direction:column;gap:0.8rem;margin-top:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--saffron-pale);border-radius:10px;">
+              <span style="font-weight:600;font-size:0.9rem;">Pending Orders</span>
+              <span style="font-weight:800;font-size:1.4rem;color:var(--saffron);">4</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--green-pale);border-radius:10px;">
+              <span style="font-weight:600;font-size:0.9rem;">Delivered Today</span>
+              <span style="font-weight:800;font-size:1.4rem;color:var(--green);">12</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--red-pale);border-radius:10px;">
+              <span style="font-weight:600;font-size:0.9rem;">Urgent Orders</span>
+              <span style="font-weight:800;font-size:1.4rem;color:var(--red-light);">1</span>
+            </div>
+          </div>
+          <div style="margin-top:1.2rem;padding:1rem;background:#F8F8F0;border-radius:10px;font-size:0.82rem;border:1px dashed var(--border);">
+            🔒 <strong>Privacy Policy:</strong> Doctor–Pharmacy chat is auto-deleted after prescription delivery. Pharmacy only sees: medicine name, dosage, delivery address.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── EMERGENCY PORTAL ─── -->
+    <div id="portal-emergency" class="portal-section">
+      <div class="section-title">🚑 Emergency Response</div>
+      <div class="section-sub">கிராம அவசரநிலை • Rural Emergency System • Nearest hospital dispatch</div>
+
+      <div class="grid-2">
+        <div class="emerg-form">
+          <div class="emerg-form-title">🆘 Emergency Report Form</div>
+          <div class="emerg-form-sub">அவசர நிலை தகவல் படிவம் • Fill quickly</div>
+          <div class="form-group">
+            <label class="form-label">Patient Name / நோயாளி பெயர்</label>
+            <input class="form-input" type="text" placeholder="Enter patient name...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Injury Type / காயம் வகை</label>
+            <select class="form-select">
+              <option>Select injury type...</option>
+              <option>Road accident / சாலை விபத்து</option>
+              <option>Fall / விழுந்து காயம்</option>
+              <option>Burn / தீக்காயம்</option>
+              <option>Chest pain / மார்பு வலி</option>
+              <option>Breathing difficulty / மூச்சு திணறல்</option>
+              <option>Snake bite / பாம்பு கடி</option>
+              <option>Other / மற்றவை</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location / இடம்</label>
+            <input class="form-input" type="text" placeholder="Village, District...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Condition Severity</label>
+            <select class="form-select">
+              <option>Select severity...</option>
+              <option>Critical — Life threatening</option>
+              <option>Serious — Needs urgent care</option>
+              <option>Moderate — Needs care today</option>
+            </select>
+          </div>
+          <button class="btn btn-red btn-lg" style="width:100%;justify-content:center;background:var(--red-light);" onclick="submitEmergency()">
+            🚨 Dispatch Ambulance Now / அம்புலன்ஸ் அனுப்பு
+          </button>
+        </div>
+
+        <div>
+          <div class="card" id="emerg-status" style="border:2px solid rgba(192,57,43,0.2);">
+            <div class="card-title">📡 Emergency Response Status</div>
+            <div class="timeline" style="margin-top:1rem;">
+              <div class="timeline-item">
+                <div class="tl-dot done">✓</div>
+                <div><div class="tl-label">Report submitted</div><div class="tl-time">Instant</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot active-tl">●</div>
+                <div><div class="tl-label">Nearest hospital alerted</div><div class="tl-time">~30 sec</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot pending">○</div>
+                <div><div class="tl-label">Ambulance dispatched</div><div class="tl-time">~2 min</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot pending">○</div>
+                <div><div class="tl-label">Doctor notified</div><div class="tl-time">~3 min</div></div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot pending">○</div>
+                <div><div class="tl-label">Emergency treatment ready</div><div class="tl-time">On arrival</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:1rem;background:var(--dark);color:white;">
+            <div class="card-title" style="color:white;">🏥 Nearest Hospitals</div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.8rem;">
+              <div style="background:rgba(255,255,255,0.08);border-radius:10px;padding:0.8rem;">
+                <div style="font-weight:700;">Kovilpatti Govt. Hospital</div>
+                <div style="font-size:0.78rem;opacity:0.7;margin-top:2px;">📍 3.2 km • 🚑 Ambulance available</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08);border-radius:10px;padding:0.8rem;">
+                <div style="font-weight:700;">Primary Health Centre</div>
+                <div style="font-size:0.78rem;opacity:0.7;margin-top:2px;">📍 1.8 km • 🩺 Doctor on duty</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <!-- ═══════════════════════════════════════════
+       AI CHATBOT SIDEBAR
+  ═══════════════════════════════════════════ -->
+  <aside class="chatbot-sidebar">
+    <div class="chatbot-header">
+      <div class="bot-avatar">🤖</div>
+      <div>
+        <div class="bot-name">VaidyaBot AI</div>
+        <div class="bot-status">OpenAI GPT • வைத்திய உதவியாளர்</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot tamil">வணக்கம்! நான் உங்கள் மருத்துவ உதவியாளர். உங்கள் அறிகுறிகளை சொல்லுங்கள்!</div>
+      <div class="chat-msg bot">Hello! I'm your health assistant. Tell me your symptoms and I'll help!</div>
+      <div class="chat-msg user">எனக்கு காய்ச்சல் இருக்கிறது</div>
+      <div class="chat-msg bot tamil">காய்ச்சலுக்கு:
+        <br>• நிறைய தண்ணீர் குடிக்கவும்
+        <br>• ஓய்வு எடுக்கவும்
+        <br>• Paracetamol (மருத்துவர் ஆலோசனை பின்னர்)
+        <br><br>காய்ச்சல் 39°C மேல் இருந்தால் உடனே மருத்துவரை பாருங்கள்.
+      </div>
+      <div class="chat-msg alert">⚠️ High fever symptoms detected — alerting nearby hospital</div>
+    </div>
+    <div class="chat-input-row">
+      <button class="chat-voice-btn" title="Voice message">🎤</button>
+      <input class="chat-input" id="chatInput" type="text" placeholder="அறிகுறி சொல்லுங்கள் / Type symptoms..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send-btn" onclick="sendChat()">➤</button>
+    </div>
+  </aside>
+
+</div><!-- end app-layout -->
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ── Portal switching ──
+function switchPortal(name, el) {
+  document.querySelectorAll('.portal-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.portal-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('portal-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── Inner tab switching ──
+function switchInner(id, el) {
+  const parent = el.closest('.portal-section');
+  parent.querySelectorAll('.inner-section').forEach(s => s.style.display='none');
+  parent.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).style.display='block';
+  el.classList.add('active');
+}
+
+// ── Voice Recording ──
+let isRecording = false;
+const phrases = [
+  '"எனக்கு தலைவலி இருக்கிறது" — Headache detected',
+  '"காய்ச்சல் மூன்று நாள் ஆகிறது" — Fever for 3 days',
+  '"வயிற்று வலி உள்ளது" — Stomach pain detected'
+];
+let recInterval;
+function toggleRecording() {
+  const btn = document.getElementById('voiceBtn');
+  const label = document.getElementById('voiceLabel');
+  const bars = document.querySelectorAll('.wave-bar');
+  const transcript = document.getElementById('transcript');
+  isRecording = !isRecording;
+  if (isRecording) {
+    btn.classList.add('recording');
+    btn.textContent = '⏹';
+    label.innerHTML = '⏺ பதிவு நடக்கிறது... Recording...<br><small style="opacity:0.7">Click to stop</small>';
+    bars.forEach(b => b.classList.add('active'));
+    let dots = 0;
+    transcript.innerHTML = 'Listening';
+    recInterval = setInterval(() => {
+      dots = (dots+1)%4;
+      transcript.innerHTML = 'Listening' + '.'.repeat(dots);
+    }, 400);
+    setTimeout(() => {
+      if (isRecording) toggleRecording();
+    }, 5000);
+  } else {
+    btn.classList.remove('recording');
+    btn.textContent = '🎤';
+    label.innerHTML = 'பதிவு முடிந்தது ✓<br><small style="opacity:0.7">Recording complete</small>';
+    bars.forEach(b => b.classList.remove('active'));
+    clearInterval(recInterval);
+    transcript.innerHTML = phrases[Math.floor(Math.random()*phrases.length)];
+  }
+}
+
+function uploadVoice() {
+  const bars = [0, 78, 100];
+  const progs = document.querySelectorAll('.progress-fill');
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < progs.length) { progs[i].style.width = '100%'; i++; }
+    else { clearInterval(interval); alert('✅ Voice message sent to doctor!\nடாக்டருக்கு அனுப்பப்பட்டது!'); }
+  }, 600);
+}
+
+// ── Emergency ──
+function triggerEmergency() {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(192,57,43,0.9);display:flex;align-items:center;justify-content:center;z-index:9999;color:white;text-align:center;font-family:Mukta;';
+  el.innerHTML = '<div><div style="font-size:4rem">🚨</div><div style="font-size:2rem;font-weight:800;margin:1rem">SOS ALERT SENT!</div><div style="font-size:1rem;opacity:0.9;font-family:Noto Sans Tamil">அவசர உதவி அனுப்பப்பட்டது • Ambulance dispatched</div><div style="margin-top:1rem;font-size:0.9rem;opacity:0.75">Nearest hospital notified • Doctor alerted</div><button onclick="this.parentElement.parentElement.remove()" style="margin-top:2rem;background:white;color:#c0392b;border:none;padding:10px 24px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer">OK</button></div>';
+  document.body.appendChild(el);
+}
+
+function submitEmergency() {
+  alert('🚑 Emergency dispatched!\nAmbulance sent • Hospital alerted • Doctor notified\n\nஅம்புலன்ஸ் வருகிறது!');
+}
+
+function deliverMeds() {
+  alert('✅ Prescription delivered!\n🔒 Chat history auto-deleted for privacy.\n\nமருந்து வழங்கப்பட்டது. தகவல் நீக்கப்பட்டது.');
+}
+
+function selectPatient(el) {
+  document.querySelectorAll('.patient-item').forEach(p => p.style.borderColor='');
+  el.style.borderColor = 'var(--saffron)';
+}
+
+// ── Chatbot ──
+const botResponses = {
+  'fever': ['காய்ச்சலுக்கு நிறைய தண்ணீர் குடிக்கவும். 39°C மேல் இருந்தால் உடனே மருத்துவரை பாருங்கள்.\n\nFor fever: drink fluids, rest. If >39°C, see doctor immediately.'],
+  'headache': ['தலைவலிக்கு: ஓய்வு எடுங்கள், தண்ணீர் குடிக்கவும், இருட்டான இடத்தில் இருங்கள்.\n\nFor headache: rest, hydrate, avoid bright lights.'],
+  'stomach': ['வயிற்று வலிக்கு: ORS குடிக்கவும், எளிதான உணவு சாப்பிடுங்கள்.\n\nFor stomach pain: take ORS, eat light food, see doctor if severe.'],
+  'default': ['Your symptoms are noted. I recommend consulting with a doctor.\n\nமருத்துவரை சந்திக்க பரிந்துரைக்கிறேன்.\n\nWould you like me to alert the nearest clinic? 🏥']
+};
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msgs = document.getElementById('chatMessages');
+  const text = input.value.trim();
+  if (!text) return;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-msg user';
+  userMsg.textContent = text;
+  msgs.appendChild(userMsg);
+  input.value = '';
+  setTimeout(() => {
+    const lower = text.toLowerCase();
+    let response = botResponses.default[0];
+    for (const [key, val] of Object.entries(botResponses)) {
+      if (lower.includes(key)) { response = val[0]; break; }
+    }
+    const botMsg = document.createElement('div');
+    botMsg.className = 'chat-msg bot tamil';
+    botMsg.innerHTML = response.replace(/\n/g, '<br>');
+    msgs.appendChild(botMsg);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 700);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// Animate stats on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.progress-fill').forEach((el, i) => {
+    const target = el.style.width;
+    el.style.width = '0%';
+    setTimeout(() => { el.style.width = target; }, 300 + i*200);
+  });
+  document.querySelectorAll('.lb-fill').forEach((el, i) => {
+    const target = el.style.width;
+    el.style.width = '0%';
+    setTimeout(() => { el.style.width = target; }, 500 + i*200);
+  });
+});
+</script>
+</body>
+</html>
